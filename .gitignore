@@ -1,0 +1,14 @@
+# Veri ve model ağırlıkları depoya girmez
+VERI/
+*.npy
+*.npz
+*.pt
+*.pth
+*.parquet
+*.png
+*.jpeg
+*.jpg
+
+__pycache__/
+*.pyc
+desktop.ini

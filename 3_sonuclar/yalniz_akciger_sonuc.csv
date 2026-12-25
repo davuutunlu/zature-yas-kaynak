@@ -1,0 +1,16 @@
+﻿olcu,model,grup,deger,ga_alt,ga_ust,egitimler_arasi_ss
+AUC,yetiskin,rsna_yetiskin,0.9698,0.9633,0.9756,0.0023
+AUC,yetiskin,rsna_13_17,0.9255,0.8916,0.9522,0.005
+AUC,yetiskin,rsna_0_12,0.8479,0.797,0.9004,0.0144
+AUC,yetiskin,kermany_1_5,0.883,0.8533,0.9084,0.028
+AUC,cocuk,rsna_yetiskin,0.8934,0.8795,0.9061,0.0149
+AUC,cocuk,rsna_13_17,0.8657,0.8159,0.9051,0.0154
+AUC,cocuk,rsna_0_12,0.7983,0.744,0.8483,0.0113
+AUC,cocuk,kermany_1_5,0.9696,0.9539,0.9818,0.0098
+yaş farkı,yetiskin,rsna_13_17,-0.0443,-0.0786,-0.0173,
+yaş farkı,yetiskin,rsna_0_12,-0.122,-0.1729,-0.0705,
+yaş farkı,cocuk,rsna_13_17,-0.0277,-0.0775,0.0141,
+yaş farkı,cocuk,rsna_0_12,-0.0951,-0.15,-0.0413,
+yabancılık payı,yetiskin-cocuk,rsna_13_17,-0.0165,-0.0425,0.0127,
+yabancılık payı,yetiskin-cocuk,rsna_0_12,-0.0269,-0.0709,0.0213,
+kaynak farkı (yaklaşık),cocuk,rsna_0_12,-0.1713,-0.2272,-0.1188,

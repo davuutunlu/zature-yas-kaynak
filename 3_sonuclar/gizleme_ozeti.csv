@@ -1,0 +1,43 @@
+﻿grup,model,durum,karsilastirma,cift_sayisi,auc,ga_alt,ga_ust
+rsna_yetiskin,yalnızca kutu,-,aynı yön,1607487,0.6286,0.6019,0.6554
+rsna_yetiskin,yalnızca kutu,-,"aynı yön, benzer kutu",154252,0.5169,0.4955,0.5397
+rsna_yetiskin,yetiskin,tam,aynı yön,1607487,0.9666,0.9591,0.9736
+rsna_yetiskin,yetiskin,tam,"aynı yön, benzer kutu",154252,0.9651,0.9575,0.9726
+rsna_yetiskin,yetiskin,akciger_gizli,aynı yön,1607487,0.5785,0.5585,0.6
+rsna_yetiskin,yetiskin,akciger_gizli,"aynı yön, benzer kutu",154252,0.558,0.5388,0.5792
+rsna_yetiskin,yetiskin,yalniz_akciger,aynı yön,1607487,0.9683,0.9613,0.975
+rsna_yetiskin,yetiskin,yalniz_akciger,"aynı yön, benzer kutu",154252,0.9666,0.9594,0.9738
+rsna_yetiskin,cocuk,tam,aynı yön,1607487,0.8837,0.8679,0.8987
+rsna_yetiskin,cocuk,tam,"aynı yön, benzer kutu",154252,0.8763,0.8603,0.8914
+rsna_yetiskin,cocuk,akciger_gizli,aynı yön,1607487,0.514,0.4974,0.5319
+rsna_yetiskin,cocuk,akciger_gizli,"aynı yön, benzer kutu",154252,0.5207,0.5024,0.5401
+rsna_yetiskin,cocuk,yalniz_akciger,aynı yön,1607487,0.8881,0.8729,0.9015
+rsna_yetiskin,cocuk,yalniz_akciger,"aynı yön, benzer kutu",154252,0.8812,0.866,0.8952
+rsna_13_17,yalnızca kutu,-,aynı yön,21810,0.6216,0.5406,0.6973
+rsna_13_17,yalnızca kutu,-,"aynı yön, benzer kutu",2055,0.4915,0.421,0.565
+rsna_13_17,yetiskin,tam,aynı yön,21810,0.9349,0.903,0.9599
+rsna_13_17,yetiskin,tam,"aynı yön, benzer kutu",2055,0.9329,0.8967,0.9611
+rsna_13_17,yetiskin,akciger_gizli,aynı yön,21810,0.5605,0.5108,0.6135
+rsna_13_17,yetiskin,akciger_gizli,"aynı yön, benzer kutu",2055,0.5633,0.5042,0.6218
+rsna_13_17,yetiskin,yalniz_akciger,aynı yön,21810,0.9338,0.9018,0.9591
+rsna_13_17,yetiskin,yalniz_akciger,"aynı yön, benzer kutu",2055,0.9309,0.893,0.9602
+rsna_13_17,cocuk,tam,aynı yön,21810,0.8718,0.8246,0.9132
+rsna_13_17,cocuk,tam,"aynı yön, benzer kutu",2055,0.8654,0.8107,0.9123
+rsna_13_17,cocuk,akciger_gizli,aynı yön,21810,0.476,0.4208,0.5287
+rsna_13_17,cocuk,akciger_gizli,"aynı yön, benzer kutu",2055,0.511,0.4493,0.5713
+rsna_13_17,cocuk,yalniz_akciger,aynı yön,21810,0.8812,0.8311,0.9208
+rsna_13_17,cocuk,yalniz_akciger,"aynı yön, benzer kutu",2055,0.8738,0.8187,0.9191
+rsna_0_12,yalnızca kutu,-,aynı yön,22788,0.522,0.454,0.5954
+rsna_0_12,yalnızca kutu,-,"aynı yön, benzer kutu",2255,0.4984,0.4317,0.5739
+rsna_0_12,yetiskin,tam,aynı yön,22788,0.8604,0.815,0.9028
+rsna_0_12,yetiskin,tam,"aynı yön, benzer kutu",2255,0.8569,0.8119,0.8985
+rsna_0_12,yetiskin,akciger_gizli,aynı yön,22788,0.584,0.5161,0.6459
+rsna_0_12,yetiskin,akciger_gizli,"aynı yön, benzer kutu",2255,0.5878,0.5248,0.6455
+rsna_0_12,yetiskin,yalniz_akciger,aynı yön,22788,0.8488,0.7993,0.894
+rsna_0_12,yetiskin,yalniz_akciger,"aynı yön, benzer kutu",2255,0.8544,0.811,0.8945
+rsna_0_12,cocuk,tam,aynı yön,22788,0.8017,0.7503,0.8463
+rsna_0_12,cocuk,tam,"aynı yön, benzer kutu",2255,0.801,0.747,0.8495
+rsna_0_12,cocuk,akciger_gizli,aynı yön,22788,0.5266,0.4595,0.5852
+rsna_0_12,cocuk,akciger_gizli,"aynı yön, benzer kutu",2255,0.5348,0.4679,0.5975
+rsna_0_12,cocuk,yalniz_akciger,aynı yön,22788,0.8064,0.7553,0.852
+rsna_0_12,cocuk,yalniz_akciger,"aynı yön, benzer kutu",2255,0.8038,0.7492,0.8535

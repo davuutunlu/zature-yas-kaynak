@@ -1,0 +1,9 @@
+﻿tahminci,karsilastirma,cift_sayisi,auc,ga_alt,ga_ust
+en ve boy,bütün çiftler,89397,0.894,0.8638,0.9186
+en ve boy,yalnızca benzer boyutlular,4724,0.5568,0.4877,0.6246
+yalnızca en-boy oranı,bütün çiftler,89397,0.6901,0.6376,0.7368
+yalnızca en-boy oranı,yalnızca benzer boyutlular,4724,0.2349,0.1785,0.2996
+cocuk modeli,bütün çiftler,89397,0.9706,0.9567,0.9832
+cocuk modeli,yalnızca benzer boyutlular,4724,0.9356,0.9069,0.9629
+yetiskin modeli,bütün çiftler,89397,0.8917,0.8626,0.9165
+yetiskin modeli,yalnızca benzer boyutlular,4724,0.8046,0.7475,0.8529
