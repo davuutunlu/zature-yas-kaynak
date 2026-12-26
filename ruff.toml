@@ -1,0 +1,5 @@
+line-length = 130
+src = ["2_kod"]
+
+[lint]
+select = ["E", "F", "W", "I", "B"]

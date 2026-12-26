@@ -1,0 +1,40 @@
+name: Testler
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Paketleri kur (ekran kartsız PyTorch)
+        run: |
+          pip install torch==2.14.0 torchvision==0.29.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+      - name: Kod denetimi
+        run: ruff check .
+      - name: Testler
+        run: pytest
+      - name: Tablo ve grafikleri kayıtlı tahminlerden yeniden üret
+        run: |
+          python 2_kod/06_degerlendir.py 3_sonuclar/tahminler 3_sonuclar/ana_sonuc.csv
+          python 2_kod/06_degerlendir.py 3_sonuclar/tahminler_yalniz_akciger 3_sonuclar/yalniz_akciger_sonuc.csv
+          python 2_kod/10_gizleme_ozeti.py 3_sonuclar
+          python 2_kod/12_esik.py 3_sonuclar
+          python 2_kod/13_sekiller.py 3_sonuclar 4_sekiller
+      - name: Yeniden üretilen tablo ve grafikler kayıtlılarla aynı mı?
+        run: git diff --exit-code --stat --ignore-cr-at-eol -- 3_sonuclar 4_sekiller
