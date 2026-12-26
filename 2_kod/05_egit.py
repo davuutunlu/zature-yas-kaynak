@@ -175,7 +175,7 @@ def main():
     with open(a.cikti / f"{a.model}_t{a.tohum}.csv", "w", encoding="utf-8", newline="") as dosya:
         yazici = csv.writer(dosya)
         yazici.writerow(["dosya", "kaynak", "grup", "hasta", "yon", "sinif", "olasilik"])
-        for i, olasilik in zip(test, olasiliklar):
+        for i, olasilik in zip(test, olasiliklar, strict=True):
             s = satirlar[i]
             yazici.writerow([s["dosya"], s["kaynak"], s["grup"], s["hasta"], s["yon"], s["sinif"], f"{olasilik:.6f}"])
     print(f"Bitti. En iyi doğrulama AUC {en_iyi:.4f}")

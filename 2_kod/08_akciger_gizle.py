@@ -20,7 +20,6 @@ Kullanım: python 08_akciger_gizle.py GRUPLAR_CSV VERI_KLASORU SONUC_KLASORU
        SONUC_KLASORU/kutu_ipucu.csv (grup özeti), SONUC_KLASORU/kutu_puani.csv (görüntü başına)
 """
 import csv
-import importlib.util
 import sys
 import time
 from pathlib import Path
@@ -30,6 +29,8 @@ import torch
 from scipy import ndimage
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GroupKFold, cross_val_predict
+
+from ortak import kod_yukle
 
 DOLGU = 114               # eğitimdeki ortalama gri (0,449 x 255); modele "boş" görünür
 KENAR_PAYI = 0.05         # kutunun her yanına eklenen pay (görüntü kenarının oranı)
@@ -41,14 +42,6 @@ DURUMLAR = ("tam", "akciger_gizli", "yalniz_akciger")
 SAGLAMA_ESIGI = 1e-3
 TOHUM = 2026
 SINIFLAR = (("saglikli", 0), ("zaturre", 1))
-
-
-def egitim_kodu():
-    yol = Path(__file__).with_name("05_egit.py")
-    tanim = importlib.util.spec_from_file_location("egit", yol)
-    modul = importlib.util.module_from_spec(tanim)
-    tanim.loader.exec_module(modul)
-    return modul
 
 
 def akciger_kutusu(maske):
@@ -171,9 +164,10 @@ def main():
 
     ham = [akciger_kutusu(m) for m in maskeleri_oku(veri, test)]
     grup_adlari = [s["grup"] for s in satirlar]
-    sabitler = {g: sabit_kutu([k for k, ad in zip(ham, grup_adlari) if ad == g]) for g in sorted(set(grup_adlari))}
+    sabitler = {g: sabit_kutu([k for k, ad in zip(ham, grup_adlari, strict=True) if ad == g])
+                for g in sorted(set(grup_adlari))}
     bulundu = np.array([k is not None for k in ham])
-    kutular = [k if k is not None else sabitler[g] for k, g in zip(ham, grup_adlari)]
+    kutular = [k if k is not None else sabitler[g] for k, g in zip(ham, grup_adlari, strict=True)]
     ipucu, kutu_puani = ipucu_hesapla(satirlar, kutular, bulundu)
     tablo_yaz(sonuc / "kutu_ipucu.csv", ipucu)
     tablo_yaz(sonuc / "kutu_puani.csv", kutu_puani)
@@ -183,10 +177,10 @@ def main():
     asil = np.load(veri / "onbellek_256.npy", mmap_mode="r")[test]
     goruntuler = {
         "tam": asil,
-        "akciger_gizli": np.stack([boya(x, k, True) for x, k in zip(asil, kutular)]),
-        "yalniz_akciger": np.stack([boya(x, k, False) for x, k in zip(asil, kutular)]),
+        "akciger_gizli": np.stack([boya(x, k, True) for x, k in zip(asil, kutular, strict=True)]),
+        "yalniz_akciger": np.stack([boya(x, k, False) for x, k in zip(asil, kutular, strict=True)]),
     }
-    modelleri_calistir(egitim_kodu(), veri, sonuc, satirlar, goruntuler)
+    modelleri_calistir(kod_yukle("05_egit.py"), veri, sonuc, satirlar, goruntuler)
 
 
 if __name__ == "__main__":

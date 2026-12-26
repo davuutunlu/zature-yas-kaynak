@@ -11,7 +11,6 @@ Kullanım: python 03_gruplari_ayir.py VERI_KLASORU CIKTI_CSV
 """
 import csv
 import hashlib
-import importlib.util
 import random
 import re
 import sys
@@ -20,19 +19,13 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
+from ortak import kod_yukle
+
 TOHUM = 2026
 DOGRULAMA_ORANI = 0.10
 YETISKIN_PAYLARI = {"egitim": 0.62, "dogrulama": 0.10}    # kalan hastalar test
 ERGEN_ALT_YAS = 13
 ALANLAR = ["dosya", "kaynak", "bolum", "grup", "hasta", "sinif", "yas", "yon"]
-
-
-def sayim_modulu():
-    yol = Path(__file__).with_name("01_rsna_cocuk_say.py")
-    tanim = importlib.util.spec_from_file_location("sayim", yol)
-    modul = importlib.util.module_from_spec(tanim)
-    tanim.loader.exec_module(modul)
-    return modul
 
 
 def kermany_hastasi(ad):
@@ -125,7 +118,7 @@ def rsna_oku(etiket_klasoru):
     return [
         {"dosya": k["goruntu"], "kaynak": "rsna", "grup": grup(k["yas"]), "hasta": k["hasta"],
          "sinif": k["sinif"], "yas": k["yas"], "yon": k["yon"]}
-        for k in sayim_modulu().kayitlari_birlestir(etiket_klasoru) if k["sinif"] is not None
+        for k in kod_yukle("01_rsna_cocuk_say.py").kayitlari_birlestir(etiket_klasoru) if k["sinif"] is not None
     ]
 
 

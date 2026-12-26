@@ -11,23 +11,17 @@ Onun kontrolü 09_boyut_kontrolu.py'dedir.
 Kullanım: python 10_gizleme_ozeti.py SONUC_KLASORU
 """
 import csv
-import importlib.util
 import sys
 from pathlib import Path
 
 import numpy as np
 
+from ortak import kod_yukle
+
 GRUPLAR = ("rsna_yetiskin", "rsna_13_17", "rsna_0_12")
 MODELLER = ("yetiskin", "cocuk")
 DURUMLAR = {"tam": "tahminler", "akciger_gizli": "tahminler_akciger_gizli", "yalniz_akciger": "tahminler_yalniz_akciger"}
 DILIM = 10
-
-
-def boyut_kodu():
-    tanim = importlib.util.spec_from_file_location("boyut", Path(__file__).with_name("09_boyut_kontrolu.py"))
-    modul = importlib.util.module_from_spec(tanim)
-    tanim.loader.exec_module(modul)
-    return modul
 
 
 def oku(yol):
@@ -49,7 +43,7 @@ def ayni(deger, sinif):
 
 
 def main():
-    sonuc, boyut = Path(sys.argv[1]), boyut_kodu()
+    sonuc, boyut = Path(sys.argv[1]), kod_yukle("09_boyut_kontrolu.py")
     temel = {s["dosya"]: s for s in oku(sonuc / "tahminler" / "cocuk_t1.csv")}
     kutu = oku(sonuc / "kutu_puani.csv")
 
@@ -76,7 +70,8 @@ def main():
         yazici.writeheader()
         yazici.writerows(satirlar)
     for s in satirlar:
-        print(f"{s['grup']:<15}{s['model']:<15}{s['durum']:<16}{s['karsilastirma']:<24}{s['auc']:>7.3f}  [{s['ga_alt']:.3f}, {s['ga_ust']:.3f}]")
+        print(f"{s['grup']:<15}{s['model']:<15}{s['durum']:<16}{s['karsilastirma']:<24}"
+              f"{s['auc']:>7.3f}  [{s['ga_alt']:.3f}, {s['ga_ust']:.3f}]")
 
 
 if __name__ == "__main__":

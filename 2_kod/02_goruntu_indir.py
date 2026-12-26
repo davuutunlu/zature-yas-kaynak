@@ -4,9 +4,8 @@ NIH seti 12 büyük zip dosyasıdır (~45 GB). Hepsini indirmek yerine her zip'i
 listesini okur, sonra sadece RSNA'da "opasite" veya "normal" etiketi alan görüntüleri çeker.
 Yarıda kalırsa tekrar çalıştır: inen dosyaları atlar.
 
-Kullanım: python -I 02_goruntu_indir.py ETIKET_KLASORU GORUNTU_KLASORU [EN_FAZLA]
+Kullanım: python 02_goruntu_indir.py ETIKET_KLASORU GORUNTU_KLASORU [EN_FAZLA]
 """
-import importlib.util
 import io
 import struct
 import sys
@@ -19,6 +18,8 @@ import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from ortak import kod_yukle
+
 ZIP_ADRESI = ("https://huggingface.co/datasets/alkzar90/NIH-Chest-X-ray-dataset/"
               "resolve/main/data/images/images_{:03d}.zip")
 ZIP_SAYISI = 12
@@ -29,14 +30,6 @@ YEREL_BASLIK = 30             # zip yerel dosya başlığının sabit uzunluğu
 BASLIK_PAYI = 1024            # dosya adı ve ek alanlar için pay
 PNG_IMZASI = b"\x89PNG"
 KULLANICI = {"User-Agent": "acik-veri-indirici/1.0"}
-
-
-def sayim_modulu():
-    yol = Path(__file__).with_name("01_rsna_cocuk_say.py")
-    tanim = importlib.util.spec_from_file_location("sayim", yol)
-    modul = importlib.util.module_from_spec(tanim)
-    tanim.loader.exec_module(modul)
-    return modul
 
 
 class UzakZip:
@@ -133,7 +126,7 @@ def main():
     sinir = int(sys.argv[3]) if len(sys.argv) > 3 else None
     klasor.mkdir(parents=True, exist_ok=True)
 
-    istenen = sorted(k["goruntu"] for k in sayim_modulu().kayitlari_birlestir(etiketler)
+    istenen = sorted(k["goruntu"] for k in kod_yukle("01_rsna_cocuk_say.py").kayitlari_birlestir(etiketler)
                      if k["sinif"] is not None)[:sinir]
     eksik = [ad for ad in istenen if not (klasor / ad).exists()]
     print(f"İstenen {len(istenen)}, zaten var {len(istenen) - len(eksik)}, inecek {len(eksik)}", flush=True)
@@ -141,7 +134,7 @@ def main():
     uzaklar = [UzakZip(ZIP_ADRESI.format(n)) for n in range(1, ZIP_SAYISI + 1)]
     with ThreadPoolExecutor(ISCI_SAYISI) as havuz:
         dizin = {ad: (uzak, bilgi)
-                 for uzak, icerik in zip(uzaklar, havuz.map(UzakZip.icindekiler, uzaklar))
+                 for uzak, icerik in zip(uzaklar, havuz.map(UzakZip.icindekiler, uzaklar), strict=True)
                  for ad, bilgi in icerik.items()}
         bulunan = [ad for ad in eksik if ad in dizin]
         toplam_mb = sum(dizin[ad][1].compress_size for ad in bulunan) / 1024**2

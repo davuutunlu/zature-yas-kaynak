@@ -1,19 +1,10 @@
 """08, 09 ve 10'daki hesapları sınar. Kullanım: python test_akciger_gizle.py"""
-import importlib.util
-from pathlib import Path
-
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
+from ortak import kod_yukle
 
-def _al(ad):
-    tanim = importlib.util.spec_from_file_location(ad[:-3], Path(__file__).with_name(ad))
-    modul = importlib.util.module_from_spec(tanim)
-    tanim.loader.exec_module(modul)
-    return modul
-
-
-gizle, boyut, ozet = _al("08_akciger_gizle.py"), _al("09_boyut_kontrolu.py"), _al("10_gizleme_ozeti.py")
+gizle, boyut, ozet = kod_yukle("08_akciger_gizle.py"), kod_yukle("09_boyut_kontrolu.py"), kod_yukle("10_gizleme_ozeti.py")
 
 
 def _maske(*kutular):
@@ -78,7 +69,7 @@ def test_benzer_kutu_karsilastirmasi_kutu_ipucunu_siler():
 
 
 if __name__ == "__main__":
-    testler = [(ad, f) for ad, f in list(globals().items()) if ad.startswith("test_")]
-    for ad, f in testler:
+    testler = [f for ad, f in list(globals().items()) if ad.startswith("test_")]
+    for f in testler:
         f()
     print(f"{len(testler)} sınama geçti")

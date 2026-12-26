@@ -95,7 +95,8 @@ def main():
         yazici.writeheader()
         yazici.writerows(sonuclar)
     for s in sonuclar:
-        print(f"{s['tahminci']:<24}{s['karsilastirma']:<28}{s['cift_sayisi']:>7}{s['auc']:>8.3f}  [{s['ga_alt']:.3f}, {s['ga_ust']:.3f}]")
+        print(f"{s['tahminci']:<24}{s['karsilastirma']:<28}{s['cift_sayisi']:>7}"
+              f"{s['auc']:>8.3f}  [{s['ga_alt']:.3f}, {s['ga_ust']:.3f}]")
 
 
 if __name__ == "__main__":
