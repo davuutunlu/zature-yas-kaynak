@@ -1,115 +1,179 @@
-# Zatürre modelleri çocuklarda neden daha kötü?
+# Why do pneumonia models do worse in children?
 
-Göğüs röntgeninden zatürre bulan modeller, eğitildikleri gruptan farklı yaştaki hastalarda başarı kaybediyor. Bu projede kaybın ne kadarının **yaştan**, ne kadarının **veri kaynağından** (hastane, cihaz, etiketleme) geldiğine baktım.
+**English** | [Türkçe](README.tr.md)
 
-Çoğu çalışma çocuk ve yetişkin verisini farklı hastanelerden alıyor, bu yüzden iki etki birbirine karışıyor. Burada RSNA setindeki aynı hastanenin çocuk ve yetişkinleri ara basamak olarak kullanıldı. İlgili çalışmalar: [literatür taraması](1_literatur/LITERATUR_TARAMASI.md).
+[![Tests](https://github.com/davuutunlu/zature-yas-kaynak/actions/workflows/testler.yml/badge.svg)](https://github.com/davuutunlu/zature-yas-kaynak/actions/workflows/testler.yml)
+![Python 3.13](https://img.shields.io/badge/python-3.13-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> Bu bir öğrenme ve araştırma projesidir. Tıbbi amaçla kullanılamaz.
+Models that detect pneumonia on chest X-rays lose accuracy on patients of a different age than the ones they were trained on. This project asks how much of that loss comes from **age** and how much from the **data source** (hospital, scanner, labelling).
 
-## Kısa sonuç
+Most studies take their child and adult images from different hospitals, so the two effects are mixed. Here, children and adults from the same hospital, both in the RSNA set, serve as a middle step. Related work is in the [literature review](1_literatur/LITERATUR_TARAMASI.md) (in Turkish).
 
-1. **İki model de küçük çocuklarda benzer miktarda düşüyor.** 0-12 yaş grubunda AUC, yetişkinlere göre yetişkin modelinde 0,11, çocuk modelinde 0,10 azalıyor. "Model hiç çocuk görmediği için düşüyor" açıklaması desteklenmedi.
-2. **Hastane değişince kayıp daha büyük.** Çocuk modeli kendi setinde 0,971, başka hastanenin çocuklarında 0,791 alıyor. Bu farkın içinde bir miktar yaş farkı da var.
-3. **RSNA görüntülerinde modeller kararını akciğer bölgesinden veriyor.** Bölgenin dışı silinince puan değişmiyor, bölge silinince yazı tura düzeyine yaklaşıyor.
-4. **Kermany setinde görüntü boyutu hastalığı ele veriyor.** Röntgene hiç bakmadan, yalnızca en ve boyla 0,894 AUC çıkıyor.
+> This is a learning and research project. It is not for medical use.
 
-AUC, modelin hasta bir görüntüye sağlıklı bir görüntüden daha yüksek puan verme olasılığıdır: 0,5 yazı tura, 1 kusursuz.
+![AUC of both models by age group](4_sekiller/auc_en.svg)
 
-## Veri
+## Findings
 
-| Set | Kim | Eğitim | Doğrulama | Test |
+1. **Both models drop by a similar amount in young children.** At ages 0-12, AUC falls by 0.11 for the adult model and 0.10 for the child model, compared with adults from the same hospital. The explanation "it drops because the model never saw children" was not supported.
+2. **Changing the hospital costs more.** The child model scores 0.971 on its own dataset and 0.791 on children from another hospital. Part of this gap is also an age difference.
+3. **On RSNA images, the models rely on the lung region.** Erasing everything outside it leaves the score unchanged. Erasing the region itself brings the score close to a coin flip.
+4. **In the Kermany set, image size gives the disease away.** Width and height alone reach an AUC of 0.894, without looking at the X-ray.
+5. **One threshold does not carry over to another group.** The child model misses 4% of pneumonia images in its own dataset but 27% at ages 0-12 in another hospital. The adult model's false alarm rate is 3% in adults and 16% at ages 0-12.
+
+AUC is the probability that the model scores an image with pneumonia higher than a healthy one: 0.5 is a coin flip, 1 is perfect.
+
+## Data
+
+| Set | Who | Training | Validation | Test |
 |---|---|---:|---:|---:|
-| RSNA / NIH | Yetişkin, 18+ | 4.700 | 490 | 4.406 |
-| RSNA / NIH | 13-17 yaş | – | – | 506 |
-| RSNA / NIH | 0-12 yaş (ortanca 9) | – | – | 507 |
-| Kermany | 1-5 yaş | 4.700 | 490 | 618 |
+| RSNA / NIH | Adults, 18+ | 4,700 | 490 | 4,406 |
+| RSNA / NIH | Ages 13-17 | – | – | 506 |
+| RSNA / NIH | Ages 0-12 (median 9) | – | – | 507 |
+| Kermany | Ages 1-5 | 4,700 | 490 | 618 |
 
-- Aynı hasta iki bölümde birden yer almaz.
-- İki model aynı sayıda ve aynı hasta-sağlıklı oranında görüntüyle eğitildi.
-- RSNA etiketi kesin tanı değildir, radyologların zatürreyi düşündüren bulgu işaretidir.
+- No patient appears in more than one split.
+- Both models were trained on the same number of images with the same ratio of pneumonia to healthy.
+- The RSNA label is not a confirmed diagnosis. It marks findings that radiologists considered suggestive of pneumonia.
 
-## Yöntem
+## Method
 
-- **Model:** ImageNet ile ön eğitilmiş ResNet-18, 224x224 giriş, 8 tur. Her model 5 farklı tohumla eğitildi.
-- **Ölçü:** 5 eğitimin ortalama AUC'si. Güven aralığı (%95) hastalar yeniden örneklenerek hesaplandı.
-- **Çekim yönü:** RSNA'da zatürre bulgusu olan görüntülerin çoğu AP (genellikle yatan hastada), normallerin çoğu PA (ayakta) çekilmiş. Model hastalık yerine çekim yönünü tanıyarak puan almasın diye AUC iki yön için ayrı hesaplanıp ortalandı.
-- Değerlendirme ve akciğer gizleme özetinin kodu, sonuçlar görülmeden önce yazıldı.
+- **Model:** ResNet-18 pretrained on ImageNet, 224x224 input, 8 epochs. Each model was trained with 5 different seeds.
+- **Metric:** mean AUC over the 5 runs. The 95% confidence intervals come from resampling patients.
+- **View position:** in RSNA, most images with pneumonia findings are AP (usually patients lying down) and most normal images are PA (standing). To stop a model from scoring by recognising the view instead of the disease, AUC was computed separately for the two views and averaged.
+- The code for the evaluation, the lung-hiding summary and the threshold test was written before the results were seen.
 
-## Sonuçlar
+## Results
 
-### Ana tablo
+### Main table
 
-| AUC [%95 aralık] | RSNA yetişkin | RSNA 13-17 | RSNA 0-12 | Kermany 1-5 |
+| AUC [95% interval] | RSNA adults | RSNA 13-17 | RSNA 0-12 | Kermany 1-5 |
 |---|---|---|---|---|
-| **Yetişkin modeli** | 0,968 [0,961-0,974] | 0,927 [0,894-0,953] | 0,860 [0,810-0,908] | 0,892 [0,863-0,916] |
-| **Çocuk modeli** | 0,890 [0,876-0,904] | 0,858 [0,809-0,897] | 0,791 [0,737-0,841] | 0,971 [0,956-0,982] |
+| **Adult model** | 0.968 [0.961-0.974] | 0.927 [0.894-0.953] | 0.860 [0.810-0.908] | 0.892 [0.863-0.916] |
+| **Child model** | 0.890 [0.876-0.904] | 0.858 [0.809-0.897] | 0.791 [0.737-0.841] | 0.971 [0.956-0.982] |
 
-Aynı hastanedeki yetişkinlere göre değişim:
+Change from adults in the same hospital:
 
-| | 13-17 yaş | 0-12 yaş |
+| | Ages 13-17 | Ages 0-12 |
 |---|---|---|
-| Yetişkin modeli | -0,041 [-0,074, -0,015] | -0,109 [-0,159, -0,060] |
-| Çocuk modeli | -0,032 [-0,080, 0,009] | -0,099 [-0,155, -0,047] |
-| İkisinin farkı | -0,009 [-0,037, 0,023] | -0,010 [-0,057, 0,040] |
+| Adult model | -0.041 [-0.074, -0.015] | -0.109 [-0.159, -0.060] |
+| Child model | -0.032 [-0.080, 0.009] | -0.099 [-0.155, -0.047] |
+| Difference between the two | -0.009 [-0.037, 0.023] | -0.010 [-0.057, 0.040] |
 
-Son satır, yetişkin modelinin çocuklara yabancı olmasından gelen ek kaybı gösterir. Sıfırdan ayırt edilemiyor, ama 0-12 yaşta 0,06'ya kadar bir etki de dışlanamıyor.
+The last row is the extra loss from the adult model not knowing children. It cannot be told apart from zero, but at ages 0-12 an effect of up to 0.06 cannot be ruled out either.
 
-### Kontrol 1: Modeller akciğere mi bakıyor?
+### How many mistakes at a fixed threshold?
 
-Test görüntülerinde iki akciğeri çevreleyen kutu bulundu. Modeller yeniden eğitilmeden iki değişik görüntüyle denendi: kutunun içi griye boyalı ve kutunun dışı griye boyalı.
+AUC only measures ranking. In use, one threshold has to be picked. It was set on each model's own validation set to catch at least 90% of pneumonia images, then applied unchanged to every group.
 
-| Model | Grup | Değişmemiş | Akciğer bölgesi gizli | Yalnızca akciğer bölgesi |
+![Missed pneumonia and false alarm rates at the same threshold](4_sekiller/esik_en.svg)
+
+| % [95% interval] | RSNA adults | RSNA 13-17 | RSNA 0-12 | Kermany 1-5 |
 |---|---|---|---|---|
-| Yetişkin | RSNA yetişkin | 0,965 | 0,558 [0,539-0,579] | 0,967 |
-| Yetişkin | 13-17 | 0,933 | 0,563 [0,504-0,622] | 0,931 |
-| Yetişkin | 0-12 | 0,857 | 0,588 [0,525-0,645] | 0,854 |
-| Çocuk | RSNA yetişkin | 0,876 | 0,521 [0,502-0,540] | 0,881 |
-| Çocuk | 13-17 | 0,865 | 0,511 [0,449-0,571] | 0,874 |
-| Çocuk | 0-12 | 0,801 | 0,535 [0,468-0,598] | 0,804 |
+| Adult model, missed | 11 [9-12] | 17 [11-26] | 15 [10-21] | 33 [28-38] |
+| Adult model, false alarms | 3 [2-3] | 5 [3-8] | 16 [12-20] | 10 [7-13] |
+| Child model, missed | 23 [20-26] | 24 [16-35] | 27 [21-36] | 4 [3-6] |
+| Child model, false alarms | 7 [6-8] | 8 [5-11] | 14 [11-18] | 10 [7-14] |
 
-Kutunun boyu ve yeri de hastalığı kısmen ele veriyor (yetişkinlerde tek başına 0,629). Bu yüzden yalnızca çekim yönü aynı ve kutusu benzer olan hasta-sağlıklı çiftleri karşılaştırıldı. Sayılar ana tablodan bu nedenle biraz farklı.
+- In the same hospital, false alarms rise at ages 0-12 for both models. When the two views are computed separately, the rise remains for the adult model and becomes uncertain for the child model.
+- The rise in missed images is uncertain when all images are pooled, and clear for both models when the views are computed separately ([table](3_sonuclar/esik_sonuc.csv)).
+- On Kermany the adult model has an AUC of 0.892, yet at its own threshold it misses one in three pneumonia images.
 
-- Kenardaki yazılar ve boşluklar yüksek puanı açıklamıyor.
-- Yaş farkı burada da sürüyor: yalnızca akciğer bölgesi görünürken 0-12 yaşta, ana tablodaki ölçüyle, yetişkin modeli 0,122, çocuk modeli 0,095 düşüyor.
-- Yetişkin modelinde bölge dışından gelen küçük bir ipucu var: gizliyken bile 0,5'in biraz üstünde.
-- Kutunun içinde kalp ile varsa tüp ve kablolar da var. Modelin bunlardan yararlanmadığı gösterilmedi.
-- Modeller eğitimde gri kutu görmedi. Bölge gizliyken görülen düşüşün bir kısmı bu yabancılıktan gelebilir.
+### Control 1: Do the models look at the lungs?
 
-### Kontrol 2: Kermany'de görüntü boyutu
+A box around both lungs was located in every test image. Without retraining, the models were run on two altered versions: the inside of the box painted grey, and the outside painted grey.
 
-| Tahminci | Bütün çiftler | Yalnızca benzer boyutlu çiftler |
+![One X-ray in three versions: original, lung region hidden, lung region only](4_sekiller/akciger_gizleme_en.png)
+
+*Example image: NIH ChestX-ray14, 00000744_007. The AUC values are for the adult model on the whole RSNA adult test group, not for this image.*
+
+| Model | Group | Original | Lung region hidden | Lung region only |
+|---|---|---|---|---|
+| Adult | RSNA adults | 0.965 | 0.558 [0.539-0.579] | 0.967 |
+| Adult | 13-17 | 0.933 | 0.563 [0.504-0.622] | 0.931 |
+| Adult | 0-12 | 0.857 | 0.588 [0.525-0.646] | 0.854 |
+| Child | RSNA adults | 0.876 | 0.521 [0.502-0.540] | 0.881 |
+| Child | 13-17 | 0.865 | 0.511 [0.449-0.571] | 0.874 |
+| Child | 0-12 | 0.801 | 0.535 [0.468-0.598] | 0.804 |
+
+The size and position of the box also give away part of the answer (0.629 on their own in adults). So only pneumonia-healthy pairs with the same view and a similar box were compared, which is why these numbers differ slightly from the main table.
+
+- Text and empty space at the image edges do not explain the high scores.
+- The age gap remains here too: with only the lung region visible, the drop at ages 0-12, measured as in the main table, is 0.122 for the adult model and 0.095 for the child model.
+- A small cue remains outside the region. With the lungs hidden, the adult model stays slightly above 0.5 in all three groups, the child model only in adults.
+- The box also contains the heart and any tubes or cables. It was not shown that the models ignore these.
+- The models never saw a grey box during training. Part of the drop with the lungs hidden may come from that.
+
+### Control 2: Image size in Kermany
+
+| Predictor | All pairs | Pairs of similar size only |
 |---|---|---|
-| Yalnızca en ve boy | 0,894 [0,864-0,919] | 0,557 [0,488-0,625] |
-| Çocuk modeli | 0,971 [0,957-0,983] | 0,936 [0,907-0,963] |
-| Yetişkin modeli | 0,892 [0,863-0,917] | 0,805 [0,748-0,853] |
+| Width and height only | 0.894 [0.864-0.919] | 0.557 [0.488-0.625] |
+| Child model | 0.971 [0.957-0.983] | 0.936 [0.907-0.963] |
+| Adult model | 0.892 [0.863-0.917] | 0.805 [0.748-0.853] |
 
-Boyut ipucu güçlü, ama çocuk modelinin başarısı yalnızca bundan gelmiyor. Akciğer gizleme Kermany'de anlamlı değil: kutu görüntünün yaklaşık %94'ünü kaplıyor.
+The size cue is strong, but it does not account for all of the child model's score. Hiding the lungs is not meaningful on Kermany, because the box covers about 94% of the image.
 
-## Bu çalışma neyi söylemiyor?
+## What this study does not show
 
-- **Düşüşün asıl nedenini.** Çocuk röntgeninin daha zor olması bir olasılık. Çocukların hastalık tipi veya etiketleme zorluğu da farklı olabilir.
-- **5 yaş altındaki yaş etkisini.** RSNA'da bu yaşta yalnızca 87 görüntü var. Çocuk modeli 1-5 yaşla eğitildi, RSNA 0-12 grubunun ortancası ise 9; yani model bu grubun yaşını da tam tanımıyor.
-- **Kaynak etkisinin kesin büyüklüğünü.** İki hastane arasında yaş, çekim yönü ve etiket tanımı da değişiyor.
-- **Başka mimarileri.** Yalnızca ResNet-18 denendi.
+- **The real cause of the drop.** Children's X-rays may simply be harder to read. The type of disease or the difficulty of labelling may also differ.
+- **The effect of age at 5 and below.** RSNA has only 87 images in that range. The child model was trained on ages 1-5 while the RSNA 0-12 group has a median age of 9, so that model does not fully know this age group either.
+- **The exact size of the source effect.** Age, view position and label definition also change between the two hospitals.
+- **Other architectures.** Only ResNet-18 was tried.
 
-## Kendin çalıştır
+## Run it yourself
 
-Python 3.13 ve CUDA destekli bir ekran kartıyla (GTX 1650 Ti, 4 GB) denendi. Hesap açmak gerekmez.
+Tested with Python 3.13. No account is needed. Code comments and file names are in Turkish; the table below says what each step does.
 
 ```bash
+git clone https://github.com/davuutunlu/zature-yas-kaynak
+cd zature-yas-kaynak
 pip install -r requirements.txt
 ```
 
-**1. Dosyaları bir `VERI` klasörüne indir**
+### Short route: rebuild the tables without downloading X-rays
 
-| Nereye | Ne |
+The models' predictions are stored in this repository. No GPU is needed and it takes a few minutes:
+
+```bash
+python 2_kod/06_degerlendir.py 3_sonuclar/tahminler 3_sonuclar/ana_sonuc.csv
+python 2_kod/06_degerlendir.py 3_sonuclar/tahminler_yalniz_akciger 3_sonuclar/yalniz_akciger_sonuc.csv
+python 2_kod/10_gizleme_ozeti.py 3_sonuclar
+python 2_kod/12_esik.py 3_sonuclar
+python 2_kod/13_sekiller.py 3_sonuclar 4_sekiller
+```
+
+On every push, GitHub also runs the tests, rebuilds these tables and compares them with the stored results.
+
+### Full route
+
+Training was done on a CUDA GPU (GTX 1650 Ti, 4 GB). On Windows the command above installs a PyTorch build that cannot use the GPU, so run this first:
+
+```bash
+pip install torch==2.14.0 torchvision==0.29.0 --index-url https://download.pytorch.org/whl/cu130
+```
+
+**1. Download the files into a `VERI` folder**
+
+| Where | What |
 |---|---|
-| `VERI/etiketler/` | RSNA'nın üç dosyası: [eşleştirme](https://s3.amazonaws.com/east1.public.rsna.org/AI/2018/pneumonia-challenge-dataset-mappings_2018.json), [uzlaşı etiketleri](https://s3.amazonaws.com/east1.public.rsna.org/AI/2018/pneumonia-challenge-annotations-adjudicated-kaggle_2018.json), [ilk okuma](https://s3.amazonaws.com/east1.public.rsna.org/AI/2018/pneumonia-challenge-annotations-original_2018.json) ve NIH'in [Data_Entry_2017_v2020.csv](https://huggingface.co/datasets/alkzar90/NIH-Chest-X-ray-dataset/resolve/main/data/Data_Entry_2017_v2020.csv) dosyası |
-| `VERI/kermany_parquet/` | [hf-vision/chest-xray-pneumonia](https://huggingface.co/datasets/hf-vision/chest-xray-pneumonia/tree/main/data) içindeki `train-*` ve `test-*` dosyaları (`validation` hariç) |
-| `VERI/modeller/akciger/` | [Akciğer bulma modelinin ağırlığı](https://github.com/mlmed/torchxrayvision/releases/download/v1/pspnet_chestxray_best_model_4.pth) |
-| `VERI/ek_paketler_akciger/akciger_agi/` | torchxrayvision'dan [pspnet.py](https://raw.githubusercontent.com/mlmed/torchxrayvision/7d4bc53/torchxrayvision/baseline_models/chestx_det/ptsemseg/pspnet.py) ve [utils.py](https://raw.githubusercontent.com/mlmed/torchxrayvision/7d4bc53/torchxrayvision/baseline_models/chestx_det/ptsemseg/utils.py), yanına boş bir `__init__.py` |
+| `VERI/etiketler/` | Three RSNA files: [mappings](https://s3.amazonaws.com/east1.public.rsna.org/AI/2018/pneumonia-challenge-dataset-mappings_2018.json), [adjudicated labels](https://s3.amazonaws.com/east1.public.rsna.org/AI/2018/pneumonia-challenge-annotations-adjudicated-kaggle_2018.json), [first read](https://s3.amazonaws.com/east1.public.rsna.org/AI/2018/pneumonia-challenge-annotations-original_2018.json), and NIH's [Data_Entry_2017_v2020.csv](https://huggingface.co/datasets/alkzar90/NIH-Chest-X-ray-dataset/resolve/main/data/Data_Entry_2017_v2020.csv) |
+| `VERI/kermany_parquet/` | The `train-*` and `test-*` files (not `validation`) from [hf-vision/chest-xray-pneumonia](https://huggingface.co/datasets/hf-vision/chest-xray-pneumonia/tree/main/data) |
+| `VERI/modeller/akciger/` | [Weights of the lung segmentation model](https://github.com/mlmed/torchxrayvision/releases/download/v1/pspnet_chestxray_best_model_4.pth) |
+| `VERI/ek_paketler_akciger/akciger_agi/` | [pspnet.py](https://raw.githubusercontent.com/mlmed/torchxrayvision/7d4bc53/torchxrayvision/baseline_models/chestx_det/ptsemseg/pspnet.py) and [utils.py](https://raw.githubusercontent.com/mlmed/torchxrayvision/7d4bc53/torchxrayvision/baseline_models/chestx_det/ptsemseg/utils.py) from torchxrayvision, plus an empty `__init__.py` |
 
-**2. Adımları sırayla çalıştır**
+**2. Run the steps in order**
+
+| Step | What it does |
+|---|---|
+| `01`-`04` | Count the RSNA children, download the images, split patients into groups, cache the images |
+| `05` | Train one model (`yetiskin` = adult, `cocuk` = child) with one seed |
+| `06` | Main table |
+| `07`-`08`, `10` | Find the lungs, hide them, summarise the result |
+| `09` | Image size control |
+| `11`-`12` | Validation predictions, threshold test |
+| `13` | Figures |
 
 ```bash
 python 2_kod/01_rsna_cocuk_say.py VERI/etiketler 3_sonuclar/rsna_cocuk_sayim.csv
@@ -117,9 +181,11 @@ python 2_kod/02_goruntu_indir.py VERI/etiketler VERI/nih_goruntuler
 python 2_kod/03_gruplari_ayir.py VERI 3_sonuclar/gruplar.csv
 python 2_kod/04_onbellek.py 3_sonuclar/gruplar.csv VERI
 
-# iki model x beş tohum (1-5)
-python 2_kod/05_egit.py yetiskin 1 3_sonuclar/gruplar.csv VERI 3_sonuclar/tahminler
-python 2_kod/05_egit.py cocuk 1 3_sonuclar/gruplar.csv VERI 3_sonuclar/tahminler
+# two models x five seeds; train all ten before moving on
+for tohum in 1 2 3 4 5; do
+  python 2_kod/05_egit.py yetiskin $tohum 3_sonuclar/gruplar.csv VERI 3_sonuclar/tahminler
+  python 2_kod/05_egit.py cocuk $tohum 3_sonuclar/gruplar.csv VERI 3_sonuclar/tahminler
+done
 
 python 2_kod/06_degerlendir.py 3_sonuclar/tahminler 3_sonuclar/ana_sonuc.csv
 python 2_kod/07_akciger_bul.py 3_sonuclar/gruplar.csv VERI
@@ -127,19 +193,31 @@ python 2_kod/08_akciger_gizle.py 3_sonuclar/gruplar.csv VERI 3_sonuclar
 python 2_kod/09_boyut_kontrolu.py 3_sonuclar/gruplar.csv VERI 3_sonuclar/tahminler 3_sonuclar/boyut_kontrolu.csv
 python 2_kod/10_gizleme_ozeti.py 3_sonuclar
 python 2_kod/06_degerlendir.py 3_sonuclar/tahminler_yalniz_akciger 3_sonuclar/yalniz_akciger_sonuc.csv
+python 2_kod/11_dogrulama_tahmini.py 3_sonuclar/gruplar.csv VERI 3_sonuclar
+python 2_kod/12_esik.py 3_sonuclar
+python 2_kod/13_sekiller.py 3_sonuclar 4_sekiller 3_sonuclar/gruplar.csv VERI
 ```
 
-Bir modelin eğitimi yaklaşık 3 dakika, akciğer bulma adımı 25 dakika sürdü. Hesapların testi: `python 2_kod/test_akciger_gizle.py`
+Training one model takes about 3 minutes and finding the lungs took 25 minutes.
 
-## Kaynaklar
+### Tests
 
-- **NIH ChestX-ray14:** Wang X. ve ark. (2017), CVPR. Görüntüleri NIH Clinical Center sağlamıştır: https://nihcc.app.box.com/v/ChestXray-NIHCC
-- **RSNA etiketleri:** Shih G. ve ark. (2019), *Radiology: Artificial Intelligence*. https://doi.org/10.1148/ryai.2019180041
-- **Kermany seti (CC BY 4.0):** Kermany D., Zhang K., Goldbaum M. (2018), Mendeley Data. https://doi.org/10.17632/rscbjbr9sj.2
-- **Akciğer bulma modeli (Apache 2.0):** [torchxrayvision](https://github.com/mlmed/torchxrayvision), ChestX-Det PSPNet.
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
-Röntgen görüntüleri ve model ağırlıkları bu depoda yer almaz.
+The tests check the metrics, that no patient appears in two splits, and that the tables on this page match the result files.
 
-## Lisans
+## Sources
 
-Kod [MIT lisansı](LICENSE) ile paylaşılmıştır. Veri setleri ve akciğer bulma modeli kendi koşullarına tabidir.
+- **NIH ChestX-ray14:** Wang X. et al. (2017), CVPR. Images provided by the NIH Clinical Center: https://nihcc.app.box.com/v/ChestXray-NIHCC
+- **RSNA labels:** Shih G. et al. (2019), *Radiology: Artificial Intelligence*. https://doi.org/10.1148/ryai.2019180041
+- **Kermany set (CC BY 4.0):** Kermany D., Zhang K., Goldbaum M. (2018), Mendeley Data. https://doi.org/10.17632/rscbjbr9sj.2
+- **Lung segmentation model (Apache 2.0):** [torchxrayvision](https://github.com/mlmed/torchxrayvision), ChestX-Det PSPNet. Cohen J. P. et al. (2022), MIDL. https://arxiv.org/abs/2111.00595
+
+Apart from the example image above, no X-rays and no model weights are stored in this repository.
+
+## License
+
+The code is shared under the [MIT license](LICENSE). The datasets and the lung segmentation model have their own terms.

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Bu çalışmayı kullanırsanız lütfen kaynak gösterin. / If you use this work, please cite it."
+title: "Zatürre modelleri çocuklarda neden daha kötü? Yaş ve veri kaynağı etkisi"
+type: software
+authors:
+  - alias: davuutunlu
+repository-code: "https://github.com/davuutunlu/zature-yas-kaynak"
+license: MIT
+date-released: "2026-12-26"
